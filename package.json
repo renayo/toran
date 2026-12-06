@@ -1,0 +1,13 @@
+{
+  "name": "toran",
+  "version": "1.0.0",
+  "description": "Household kiosk board for old tablets, with a small sync server",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "license": "MIT",
+  "private": true
+}
