@@ -1,0 +1,5 @@
+# Add to /etc/caddy/Caddyfile, replace toran.example.com, then: systemctl reload caddy
+# Caddy gets the https certificate by itself.
+toran.example.com {
+    reverse_proxy 127.0.0.1:8787
+}

@@ -1,0 +1,22 @@
+[Unit]
+Description=Toran household board
+After=network.target
+
+[Service]
+User=toran
+WorkingDirectory=/opt/toran
+ExecStart=/usr/bin/env node server.js
+Environment=PORT=8787
+Environment=TORAN_HOST=127.0.0.1
+Environment=TORAN_PROXY=1
+Environment=TORAN_DATA=/var/lib/toran
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/toran
+
+[Install]
+WantedBy=multi-user.target
