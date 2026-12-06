@@ -235,6 +235,10 @@ function noteFail(ip) {
   if (!f || Date.now() - f.t > 600000) f = fails[ip] = { n: 0, t: Date.now() };
   f.n++;
 }
+function forgiveFail(ip) {
+  var f = fails[ip];
+  if (f && f.n > 0) f.n--;
+}
 
 // forget old wrong-passcode counts so the list cannot grow without end
 setInterval(function () {
@@ -321,8 +325,9 @@ function applyOps(ops) {
 var server = http.createServer(function (req, res) {
   var url = req.url.split('?')[0];
   var query = req.url.indexOf('?') >= 0 ? req.url.slice(req.url.indexOf('?') + 1) : '';
-  // behind a reverse proxy (Caddy, nginx), set TORAN_PROXY=1 so guesses are counted per visitor
-  var fwd = process.env.TORAN_PROXY ? String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() : '';
+  // behind a reverse proxy (Caddy, nginx, tailscale serve), set TORAN_PROXY=1 so guesses are counted per visitor.
+  // The last address is the one the proxy added; earlier ones come from the visitor and can be made up.
+  var fwd = process.env.TORAN_PROXY ? String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() : '';
   var ip = fwd || req.socket.remoteAddress || '';
 
   if (url === '/api/ping') {
@@ -331,15 +336,18 @@ var server = http.createServer(function (req, res) {
 
   if (url === '/api/login' && req.method === 'POST') {
     if (tooManyFails(ip)) return json(res, 429, { error: 'Too many tries. Wait ten minutes.' });
+    // count the try as soon as it arrives, so many tries sent at once still meet the limit;
+    // a right passcode takes its count back
+    noteFail(ip);
     return readBody(req, 2000, function (err, body) {
       if (err) return json(res, 400, { error: 'Bad request' });
       if (safeEqual(String(body.code || '').trim(), CODE)) {
+        forgiveFail(ip);
         var secure = req.headers['x-forwarded-proto'] === 'https' || req.socket.encrypted;
         return json(res, 200, { ok: true }, {
           'Set-Cookie': 'toran=' + TOKEN + '; Path=/; Max-Age=315360000; HttpOnly; SameSite=Lax' + (secure ? '; Secure' : '')
         });
       }
-      noteFail(ip);
       setTimeout(function () { json(res, 401, { error: 'That passcode is not right.' }); }, 700);
     });
   }
