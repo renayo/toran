@@ -272,10 +272,14 @@ table.cal{width:100%;border-collapse:collapse;table-layout:fixed;background:var(
   <div class="sheet">
     <div id="lmand"></div>
     <h2>Toran</h2>
-    <label class="fl" for="code">Household passcode</label>
-    <input type="password" id="code" autocomplete="current-password" data-enter="login">
-    <p id="lockerr"></p>
-    <div class="fb"><span class="sp"></span><button class="btn" data-a="login">Open</button></div>
+    <!-- a real login form, so a password manager offers to save and fill the passcode here and only here -->
+    <form id="lockform" autocomplete="on">
+      <input type="text" name="username" autocomplete="username" value="Toran household" readonly style="display:none">
+      <label class="fl" for="code">Household passcode</label>
+      <span id="codebox"></span>
+      <p id="lockerr"></p>
+      <div class="fb"><span class="sp"></span><button class="btn" type="submit">Open</button></div>
+    </form>
   </div>
 </div>
 <div id="saver" class="hidden"><div class="slide" id="s0"></div><div class="slide" id="s1"></div><div id="smand"></div><div id="sinfo" class="p0"></div></div>
@@ -322,6 +326,8 @@ var toastTimer = null;
 var dev = { idleMode: 'on', idle: 2, motion: 0, top: 1 };
 var TOP_EVERY = 30 * 60000;
 var tp = { cur: '', at: 0, busy: false, tryAt: 0 };   // which photo this screen shows across the top of Home, and since when
+// on every box except the passcode: not a login, for the browser and 1Password, LastPass, Bitwarden and Dashlane
+var NOPM = ' autocomplete="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other"';
 var P = { pn: -1, pc: 0 };     // the server's photo library: a change counter (-1 = not heard yet) and how many
 var PG = 60;                   // photos per page in Settings
 var pg = { off: 0, ids: [], count: 0, fresh: false, loading: false, importing: 0, failed: 0, tool: true, max: 0 };
@@ -633,7 +639,7 @@ function vTasks() {
   var open = openTasks(), done = list('tasks').filter(function (t) { return t.done; }).sort(function (a, b) { return (b.doneAt || 0) - (a.doneAt || 0); });
   var ch = list('chores').sort(byAt), h, i;
   h = '<div class="head"><h1>To do</h1></div><div class="cols"><div class="col wide"><div class="card"><div class="lab">To-dos</div>' +
-    '<div class="qa"><input type="text" id="qa-task" placeholder="Add a to-do" aria-label="Add a to-do" data-enter="addTask" autocomplete="off">' +
+    '<div class="qa"><input type="text" id="qa-task" placeholder="Add a to-do" aria-label="Add a to-do" data-enter="addTask"' + NOPM + '>' +
     '<button class="btn ic" data-a="addTask" aria-label="Add">' + icon('plus') + '</button></div>';
   if (!open.length && !done.length) h += '<p class="none">Nothing to do. Add the first one above.</p>';
   for (i = 0; i < open.length; i++) h += taskRow(open[i]);
@@ -676,7 +682,7 @@ function vMeals() {
 function vGrocery() {
   var open = list('grocery').filter(function (g) { return !g.done; }).sort(byAt), done = list('grocery').filter(function (g) { return g.done; }).sort(byName), h, i;
   h = '<div class="head"><h1>Grocery list</h1></div><div class="card" style="max-width:720px;padding-top:14px">' +
-    '<div class="qa"><input type="text" id="qa-gro" placeholder="Add an item" aria-label="Add an item" data-enter="addGrocery" autocomplete="off">' +
+    '<div class="qa"><input type="text" id="qa-gro" placeholder="Add an item" aria-label="Add an item" data-enter="addGrocery"' + NOPM + '>' +
     '<button class="btn ic" data-a="addGrocery" aria-label="Add">' + icon('plus') + '</button></div>';
   if (!open.length && !done.length) h += '<p class="none">The list is empty.</p>';
   for (i = 0; i < open.length; i++) h += groRow(open[i]);
@@ -804,13 +810,13 @@ function openForm(cfg) {
       continue;
     }
     h += '<label class="fl" for="f_' + f.k + '">' + esc(f.label) + '</label>';
-    if (f.type === 'textarea') h += '<textarea id="f_' + f.k + '" placeholder="' + esc(f.placeholder || '') + '">' + esc(v) + '</textarea>';
+    if (f.type === 'textarea') h += '<textarea id="f_' + f.k + '" placeholder="' + esc(f.placeholder || '') + '"' + NOPM + '>' + esc(v) + '</textarea>';
     else if (f.type === 'select') {
       h += '<select id="f_' + f.k + '">';
       for (j = 0; j < f.options.length; j++) h += '<option value="' + esc(f.options[j][0]) + '"' + (String(f.options[j][0]) === String(v) ? ' selected' : '') + '>' + esc(f.options[j][1]) + '</option>';
       h += '</select>';
     } else {
-      h += '<input type="' + f.type + '" id="f_' + f.k + '" value="' + esc(v) + '" placeholder="' + esc(f.placeholder || '') + '"' + (f.type === 'text' ? ' data-enter="saveForm" autocomplete="off"' : '') + '>';
+      h += '<input type="' + f.type + '" id="f_' + f.k + '" value="' + esc(v) + '" placeholder="' + esc(f.placeholder || '') + '"' + (f.type === 'text' ? ' data-enter="saveForm"' : '') + NOPM + '>';
       if (f.optional) h += '<button type="button" class="lk" style="padding-left:0" data-a="clearField" data-k="' + f.k + '">' + esc(f.optional) + '</button>';
     }
   }
@@ -1127,8 +1133,9 @@ var A = {
   },
   delForm: function (el) { if (!form || !form.del || !armed(el, 'Tap again to delete')) return; form.del(); closeForm(); render(); },
   login: function () {
-    xhr('POST', 'api/login', { code: $('code').value }, function (st, j) {
-      if (st === 200) { $('lock').className = 'hidden'; $('code').value = ''; $('lockerr').textContent = ''; sync(); return; }
+    var c = $('code');
+    xhr('POST', 'api/login', { code: c ? c.value : '' }, function (st, j) {
+      if (st === 200) { $('lock').className = 'hidden'; codeField(false); $('lockerr').textContent = ''; sync(); return; }
       $('lockerr').textContent = j && j.error ? j.error : 'Could not reach the Toran server.';
     });
   }
@@ -1549,7 +1556,15 @@ function sync() {
     pull();
   });
 }
+// The passcode box exists only while the sign-in screen shows. Left on the page, a password
+// manager would take every other box typed in for a login.
+function codeField(on) {
+  var box = $('codebox'), el = $('code');
+  if (on && !el) box.innerHTML = '<input type="password" id="code" name="password" autocomplete="current-password">';
+  if (!on && el) { el.value = ''; box.innerHTML = ''; }
+}
 function lock() {
+  codeField(true);
   $('lock').className = '';
   try { $('code').focus(); } catch (e) {}
 }
@@ -1624,6 +1639,7 @@ function stayAwake() {
 }
 document.addEventListener('visibilitychange', stayAwake, false);
 
+$('lockform').addEventListener('submit', function (e) { e.preventDefault(); A.login(); }, false);
 boot();
 stayAwake();
 })();
