@@ -11,6 +11,8 @@ Toran is built for one household that trusts everyone in it.
 - **Stored text is escaped** before it is shown, and stored colors and times are checked against a strict format.
 - **Photos lose their hidden details.** Pictures are re-encoded before they are stored, which drops camera, date and location data.
 
+- **It only reaches out if you ask it to.** With weather off (the default), the server makes no outside connections. With weather on, it contacts Open-Meteo with the place you chose, never with household data. See the README's Weather section.
+
 ## What it does not protect
 
 - **Everyone signed in is an admin.** There are no accounts, roles or read-only mode. A signed-in device can change or erase everything.
