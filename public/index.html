@@ -560,9 +560,14 @@ function addMinutes(t, n) {
   if (m > 1439) m = 1439;
   return pad(Math.floor(m / 60)) + ':' + pad(m % 60);
 }
+// who a to-do is for: a list of people (older to-dos stored one person, or none)
+function taskWho(t) {
+  var w = t && t.who;
+  return Array.isArray(w) ? w.filter(function (x) { return typeof x === 'string' && x; }) : (typeof w === 'string' && w ? [w] : []);
+}
 function taskRow(t) {
-  var meta = '';
-  if (t.who) meta += whoHtml([t.who]);
+  var meta = '', who = taskWho(t);
+  if (who.length) meta += whoHtml(who);
   if (t.due) meta += (t.due < today() && !t.done ? 'Overdue, ' : '') + relDay(t.due);
   return '<div class="li' + (t.done ? ' done' : '') + '"><button class="cb' + (t.done ? ' on' : '') + '" data-a="toggleTask" data-id="' + t.id + '" aria-label="' +
     (t.done ? 'Mark not done' : 'Mark done') + '">' + (t.done ? icon('tick') : '') + '</button><div class="tx" data-a="editTask" data-id="' + t.id + '">' +
@@ -939,7 +944,7 @@ function taskForm(t) {
     title: 'To-do',
     fields: [
       { k: 'title', label: 'What', type: 'text', value: t.title },
-      { k: 'who', label: 'Who', type: 'pick', optional: 1, value: t.who || '', options: memberOpts() },
+      { k: 'who', label: 'Who', type: 'pick', multi: 1, value: taskWho(t), options: memberOpts() },
       { k: 'due', label: 'Due', type: 'date', value: t.due || '', optional: 'No due date' }
     ],
     focus: false,
@@ -1078,7 +1083,7 @@ var A = {
   addTask: function () {
     var inp = $('qa-task'), v = inp.value.replace(/^\s+|\s+$/g, '');
     if (!v) { inp.focus(); return; }
-    put('tasks', { id: uid(), title: v, who: '', due: '', done: 0, at: Date.now() });
+    put('tasks', { id: uid(), title: v, who: [], due: '', done: 0, at: Date.now() });
     $('qa-task').focus();
   },
   toggleTask: function (el) {
@@ -1227,9 +1232,9 @@ function seed() {
     { id: 's-e7', title: 'Furnace filter', date: addDays(t, 9), time: '', who: [a.id], repeat: 'month' }
   ].forEach(function (e) { put('events', e, true); });
   [
-    { id: 's-t1', title: 'Return library books', who: c.id, due: t, done: 0, at: at() },
-    { id: 's-t2', title: 'Call the plumber about the upstairs tap', who: a.id, due: addDays(t, 2), done: 0, at: at() },
-    { id: 's-t3', title: 'Sign the field trip form', who: b.id, due: '', done: 0, at: at() }
+    { id: 's-t1', title: 'Return library books', who: [c.id], due: t, done: 0, at: at() },
+    { id: 's-t2', title: 'Call the plumber about the upstairs tap', who: [a.id, b.id], due: addDays(t, 2), done: 0, at: at() },
+    { id: 's-t3', title: 'Sign the field trip form', who: [b.id], due: '', done: 0, at: at() }
   ].forEach(function (x) { put('tasks', x, true); });
   [
     { id: 's-c1', title: 'Feed the cat', every: 'day', who: [c.id, a.id], start: ws, at: at() },
