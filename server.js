@@ -9,6 +9,9 @@
  *   TORAN_DATA  folder for data and photos (default ./data)
  *   TORAN_PROXY set to 1 when running behind a reverse proxy such as Caddy or nginx
  *   TORAN_MAX_PHOTOS  how many photos to keep (default 10000)
+ *
+ * Weather is off until someone turns it on in Settings. Then this server (never the screens) asks
+ * Open-Meteo (free, no account or key) for the chosen place's forecast, at most every 15 minutes.
  *   TORAN_HOST  address to listen on (default: all). Use 127.0.0.1 behind a proxy,
  *               so the only way in is the proxy's https address.
  */
@@ -17,6 +20,7 @@ var fs = require('fs');
 var path = require('path');
 var crypto = require('crypto');
 var execFile = require('child_process').execFile;
+var https = require('https');
 
 var PORT = parseInt(process.env.PORT, 10) || 8080;
 var HOST = process.env.TORAN_HOST || '';   // set to 127.0.0.1 behind a reverse proxy
@@ -130,6 +134,81 @@ function randomPhotos(n, not) {
     out.push(id);
   }
   return out;
+}
+
+// ---------- weather ----------
+// Off unless Settings has a place. The page may only talk to this server, so the server asks
+// Open-Meteo and keeps each answer for 15 minutes. Screens get a small summary.
+function getJson(url, cb) {
+  var done = false;
+  function finish(j) { if (!done) { done = true; cb(j); } }
+  var req = https.get(url, { timeout: 10000, headers: { 'User-Agent': 'Toran household board' } }, function (res) {
+    var chunks = [], size = 0;
+    if (res.statusCode !== 200) { res.resume(); return finish(null); }
+    res.on('data', function (c) { size += c.length; if (size < 300000) chunks.push(c); });
+    res.on('end', function () { try { finish(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch (e) { finish(null); } });
+    res.on('error', function () { finish(null); });
+  });
+  req.on('timeout', function () { req.destroy(); });
+  req.on('error', function () { finish(null); });
+}
+function wxPlace() {
+  var s = state.items.settings && state.items.settings.main, lat, lon;
+  if (!s || !s.wx) return null;
+  lat = Number(s.wxLat); lon = Number(s.wxLon);
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return { lat: Math.round(lat * 1000) / 1000, lon: Math.round(lon * 1000) / 1000, metric: s.wxUnits === 'c' };
+}
+function wxNum(n) { return typeof n === 'number' && isFinite(n) ? Math.round(n) : null; }
+function wxParse(j) {
+  var c = j && j.current, d = j && j.daily, days = [], i;
+  if (!c || !d || !Array.isArray(d.time)) return null;
+  for (i = 0; i < d.time.length && i < 4; i++) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(d.time[i])) continue;
+    days.push({
+      d: d.time[i], code: wxNum((d.weather_code || [])[i]),
+      hi: wxNum((d.temperature_2m_max || [])[i]), lo: wxNum((d.temperature_2m_min || [])[i]),
+      pop: wxNum((d.precipitation_probability_max || [])[i])
+    });
+  }
+  return {
+    t: wxNum(c.temperature_2m), code: wxNum(c.weather_code), day: c.is_day === 0 ? 0 : 1,
+    ws: wxNum(c.wind_speed_10m), wd: wxNum(c.wind_direction_10m), wg: wxNum(c.wind_gusts_10m), days: days
+  };
+}
+var wx = {};   // place and units -> { data, at, busy, waiting }
+function wxGet(p, cb) {
+  var key = p.lat + ',' + p.lon + ',' + (p.metric ? 'c' : 'f'), w, k;
+  for (k in wx) if (k !== key && !wx[k].busy) delete wx[k];   // only the current place is kept
+  w = wx[key] || (wx[key] = { data: null, at: 0, busy: false, waiting: [] });
+  if (w.data && Date.now() - w.at < 900000) return cb(w.data);
+  w.waiting.push(cb);
+  if (w.busy) return;
+  w.busy = true;
+  getJson('https://api.open-meteo.com/v1/forecast?latitude=' + p.lat + '&longitude=' + p.lon +
+    '&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+    (p.metric ? '&wind_speed_unit=kmh' : '&temperature_unit=fahrenheit&wind_speed_unit=mph') +
+    '&timezone=auto&forecast_days=4', function (j) {
+    var data = wxParse(j), waiting = w.waiting;
+    if (data) { w.data = data; w.at = Date.now(); }
+    w.busy = false; w.waiting = [];
+    waiting.forEach(function (f) { f(w.data); });   // on a failure, the last good answer (or nothing)
+  });
+}
+function placeSearch(q, cb) {
+  getJson('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name=' + encodeURIComponent(q), function (j) {
+    var out = [];
+    ((j && j.results) || []).forEach(function (r) {
+      var lat = Number(r.latitude), lon = Number(r.longitude);
+      if (typeof r.name !== 'string' || !isFinite(lat) || !isFinite(lon)) return;
+      out.push({
+        name: [r.name, r.admin1, r.country].filter(function (x) { return typeof x === 'string' && x; }).join(', ').slice(0, 120),
+        lat: Math.round(lat * 1000) / 1000, lon: Math.round(lon * 1000) / 1000
+      });
+    });
+    cb(j ? out : null);
+  });
 }
 
 // ---------- folder import ----------
@@ -389,6 +468,26 @@ var server = http.createServer(function (req, res) {
         if (!thumb) return done();
         fs.writeFile(path.join(PHOTOS, body.id + '.t.jpg'), Buffer.from(thumb[1], 'base64'), done);
       });
+    });
+  }
+
+  if (url === '/api/weather' && req.method === 'GET') {
+    var wp = wxPlace();
+    if (!wp) return json(res, 404, { off: true });
+    return wxGet(wp, function (data) {
+      if (!data) return json(res, 503, { error: 'Weather is not available right now.' });
+      json(res, 200, data);
+    });
+  }
+
+  // find a place for the weather by name
+  if (url === '/api/places' && req.method === 'GET') {
+    var pq = '';
+    try { pq = decodeURIComponent(((/(?:^|&)q=([^&]*)/.exec(query) || [])[1] || '').replace(/\+/g, ' ')).trim(); } catch (e) {}
+    if (pq.length < 2 || pq.length > 80) return json(res, 400, { error: 'Type a town or city.' });
+    return placeSearch(pq, function (places) {
+      if (!places) return json(res, 503, { error: 'The place search is not available right now.' });
+      json(res, 200, { places: places });
     });
   }
 

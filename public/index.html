@@ -139,7 +139,26 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .banner .btn{background:#571021;color:#fff5dc;border-color:#571021;margin:4px 8px 4px 0}
 
 /* home board */
-.hero{position:relative;padding:2px 0 10px}
+.hero{position:relative;padding:2px 0 10px;display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:22px}
+.htime{position:relative;flex:none}
+.wx{position:relative;margin-left:auto;padding-top:12px;min-width:150px}
+.wx:empty{display:none}
+.wx svg{flex:none;width:22px;height:22px;color:var(--accent)}
+.wxnow{display:flex;align-items:center;gap:8px}
+.wxnow svg{width:46px;height:46px}
+.wxnow b{font-family:var(--display);font-weight:400;font-size:62px;line-height:1;font-variant-numeric:tabular-nums}
+.wxnow b small{font-family:var(--body);font-weight:500;font-size:.5em;vertical-align:top;position:relative;top:.12em;margin-left:.04em}
+.wxc{font-weight:600;font-size:18px;margin-top:2px}
+.wxt,.wxw{color:var(--muted);font-size:15px;font-weight:500}
+.wxt{margin-bottom:8px}
+.wxd{border-top:1px solid var(--line)}
+.wxd div{display:flex;align-items:center;gap:7px;padding:5px 0 3px;border-bottom:1px solid var(--line);font-size:15.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wxd .wn{width:34px;font-weight:600;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--chili)}
+.wxd b{font-weight:600;min-width:30px}
+.wxd .wl{color:var(--muted);min-width:30px}
+.wxd .wp{color:var(--leaf);font-size:13.5px;font-weight:600}
+.hero.port{margin-bottom:6px}
+.hero.port .wx{padding-top:18px}
 .mandala{position:absolute;left:-22px;top:-40px;width:250px;height:250px;pointer-events:none}
 .mandala .m1{fill:var(--accent);fill-opacity:.34}
 .mandala .m2{fill:var(--chili);fill-opacity:.24}
@@ -151,7 +170,10 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .date{position:relative;font-size:27px;font-weight:500;margin:4px 0 6px}
 .date span{color:var(--muted);margin-left:.5em}
 @media (min-width:1100px){.clock{font-size:168px}.date{font-size:30px}.mandala{width:276px;height:276px;top:-46px}}
-@media (max-width:700px){.clock{font-size:23vw}.date{font-size:22px}.mandala{width:150px;height:150px;left:-12px;top:-22px}}
+/* make room for the weather beside the clock where the column allows it; elsewhere it sits under the date */
+@media (min-width:1240px) and (max-width:1419px){.hero.wxon .clock{font-size:140px}}
+@media (min-width:560px) and (max-width:700px){.hero.port.wxon .clock{font-size:19vw}.hero.port .wx{margin-left:auto!important;width:auto!important;padding-top:10px!important}}
+@media (max-width:700px){.wx{margin-left:0;padding-top:4px;width:100%}.clock{font-size:23vw}.date{font-size:22px}.mandala{width:150px;height:150px;left:-12px;top:-22px}}
 .board{border-top:4px double var(--chili);margin-bottom:14px}
 .brow{display:flex;align-items:stretch;min-height:58px;border-bottom:1px solid var(--line);padding:9px 0}
 .bt{flex:none;width:122px;font-family:var(--display);font-size:27px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1.15;padding-top:1px}
@@ -310,7 +332,16 @@ var ICONS = {
   left: '<path d="M15 5l-7 7 7 7"/>',
   right: '<path d="M9 5l7 7-7 7"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
-  tick: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+  tick: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  // weather
+  wsun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  wmoon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  wpart: '<circle cx="8" cy="8" r="3"/><path d="M8 2.2v1.3M2.2 8h1.3M3.9 3.9l.9.9M12.1 3.9l-.9.9"/><path d="M9 20h8.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 9 20z"/>',
+  wcloud: '<path d="M7 19h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 12.2 3.4 3.4 0 0 0 7 19z"/>',
+  wfog: '<path d="M4 8h16M3 12h18M5 16h14M8 20h8"/>',
+  wrain: '<path d="M7 15h10a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 6.8 9.2 3 3 0 0 0 7 15z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/>',
+  wsnow: '<path d="M7 15h10a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 6.8 9.2 3 3 0 0 0 7 15z"/><path d="M8 18.5h.01M12 18.5h.01M16 18.5h.01M10 21.5h.01M14 21.5h.01" stroke-width="2.6"/>',
+  wstorm: '<path d="M7 15h10a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 6.8 9.2 3 3 0 0 0 7 15z"/><path d="M12.5 15.5l-2.2 3.5h3.4l-2.2 3.5"/>'
 };
 
 var D = { v: 0, items: {} };   // all household data
@@ -327,6 +358,7 @@ var dev = { idleMode: 'on', idle: 2, motion: 0, top: 1 };
 var TOP_EVERY = 30 * 60000;
 var tp = { cur: '', at: 0, busy: false, tryAt: 0 };   // which photo this screen shows across the top of Home, and since when
 // on every box except the passcode: not a login, for the browser and 1Password, LastPass, Bitwarden and Dashlane
+var WX = { data: null, at: 0, tryAt: 0, key: '' };   // weather from the server, when it came, and for which place
 var NOPM = ' autocomplete="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other"';
 var P = { pn: -1, pc: 0 };     // the server's photo library: a change counter (-1 = not heard yet) and how many
 var PG = 60;                   // photos per page in Settings
@@ -407,10 +439,13 @@ function S() {
   var s = get('settings', 'main') || {};
   return {
     id: 'main', clock: s.clock || '12', weekStart: s.weekStart || 0, theme: s.theme || 'auto',
-    dim: s.dim || 0, nightFrom: s.nightFrom || '21:30', nightTo: s.nightTo || '06:30', sample: s.sample || 0
+    dim: s.dim || 0, nightFrom: s.nightFrom || '21:30', nightTo: s.nightTo || '06:30', sample: s.sample || 0,
+    wx: s.wx ? 1 : 0, wxName: typeof s.wxName === 'string' ? s.wxName : '', wxLat: +s.wxLat || 0, wxLon: +s.wxLon || 0,
+    wxUnits: s.wxUnits === 'c' ? 'c' : 'f'
   };
 }
 function setS(k, v) { var s = S(); s[k] = v; put('settings', s); }
+function setSMany(o) { var s = S(), k; for (k in o) if (has(o, k)) s[k] = o[k]; put('settings', s); }
 function loadDev() {
   try { var d = JSON.parse(lsGet('toran.dev') || '{}'), k; for (k in d) if (has(dev, k)) dev[k] = d[k]; } catch (e) {}
 }
@@ -554,8 +589,14 @@ function vHome() {
     h += '<div class="banner"><span>Welcome to Toran. Start by adding the people in your home.</span><button class="btn sm" data-a="addMember">Add a person</button>' +
       '<button class="btn sm" data-a="loadSample">Show sample data</button></div>';
   }
+  // on a portrait tablet the left column is too narrow for the weather beside the clock,
+  // so the clock, date and weather go across the full width above the columns
+  var port = isPortrait(), wxh = wxHtml(), hero = '<div class="hero' + (wxh ? ' wxon' : '') + (port ? ' port' : '') + '">' + mandala() +
+    '<div class="htime"><div class="clock"><span id="clk"></span><small id="ap"></small></div><div class="date">' + fmtDay(t) + '<span>' + pd(t).getFullYear() + '</span></div></div>' +
+    '<div id="wx" class="wx">' + wxh + '</div></div>';
+  if (port) h += hero;
   h += '<div class="cols"><div class="col wide">';
-  h += '<div class="hero">' + mandala() + '<div class="clock"><span id="clk"></span><small id="ap"></small></div><div class="date">' + fmtDay(t) + '<span>' + pd(t).getFullYear() + '</span></div></div>';
+  if (!port) h += hero;
   var evs = eventsOn(t);
   h += '<div class="lab">Today</div><div class="board">';
   if (!evs.length) h += '<p class="none">Nothing on the calendar today.</p>';
@@ -753,6 +794,15 @@ function vSettings() {
     '<div class="set"><span><label for="nf">Night starts</label></span><input type="time" id="nf" value="' + esc(s.nightFrom) + '" data-c="setS" data-k="nightFrom"></div>' +
     '<div class="set"><span><label for="nt">Night ends</label></span><input type="time" id="nt" value="' + esc(s.nightTo) + '" data-c="setS" data-k="nightTo"></div>' +
     '<div class="set"><span>Full screen<small>On an iPad, use Share, then Add to Home Screen, and open Toran from its icon.</small></span><button class="btn ghost" data-a="fullscreen">Go full screen</button></div></div>';
+  h += '<div class="card"><div class="lab">Weather</div>' + (mode !== 'server'
+    ? '<p class="none">Weather needs the Toran server.</p>'
+    : s.wx
+      ? '<div class="set"><span>Showing the weather for<small>' + esc(s.wxName) + '</small></span><button class="btn ghost sm" data-a="wxFind">Change</button></div>' +
+        '<div class="set"><span>Units</span>' + seg('wxUnits', [['f', '\u00b0F, mph'], ['c', '\u00b0C, km/h']], s.wxUnits) + '</div>' +
+        '<div class="fb"><span class="sp"></span><button class="btn ghost sm" data-a="wxOff">Turn weather off</button></div>'
+      : '<p style="margin:4px 0 6px">Show the temperature, wind and a three-day forecast beside the clock. ' +
+        'Your Toran server gets it from Open-Meteo, a free weather service, for the town you choose. Nothing else is sent.</p>' +
+        '<div class="fb"><span class="sp"></span><button class="btn" data-a="wxFind">Turn on weather</button></div>') + '</div>';
   h += '<div class="card"><div class="lab">This device</div><div class="set"><span>' +
     (mode === 'server' ? (online ? 'Connected to your Toran server.' : 'Cannot reach the Toran server. Changes are kept here and sent when it is back.') +
       '<small>Every tablet and phone that opens this address shares the same data.</small>'
@@ -1109,6 +1159,8 @@ var A = {
     if (!f) { toast('This browser has no full screen button. Add Toran to the Home Screen instead.'); return; }
     try { var p = f.call(el); if (p && p['catch']) p['catch'](function () { toast('Full screen is not available here.'); }); } catch (e) { toast('Full screen is not available here.'); }
   },
+  wxFind: function () { wxFind(); },
+  wxOff: function () { setS('wx', 0); render(); },
   loadSample: function (el) { if (!isEmpty() && !armed(el, 'Tap again to add')) return; seed(); ui.tab = 'home'; render(); },
   startFresh: function (el) { if (!armed(el, 'Tap again to clear')) return; eraseAll(); render(); },
   eraseAll: function (el) { if (!armed(el, 'Tap again to erase')) return; eraseAll(); render(); toast('Everything is erased.'); },
@@ -1291,6 +1343,122 @@ function addPhotos(input) {
     img.src = u;
   }
   next();
+}
+
+// ---------- weather ----------
+// Off until a place is chosen in Settings. The server asks Open-Meteo and keeps each answer
+// 15 minutes; each screen asks the server every 10.
+function wxKey() { var s = S(); return s.wx && mode === 'server' ? s.wxLat + ',' + s.wxLon + ',' + s.wxUnits : ''; }
+function wxKind(code, day) {
+  var c = +code;
+  if (c === 0) return [day ? 'Sunny' : 'Clear', day ? 'wsun' : 'wmoon'];
+  if (c === 1) return [day ? 'Mostly sunny' : 'Mostly clear', day ? 'wpart' : 'wmoon'];
+  if (c === 2) return ['Partly cloudy', 'wpart'];
+  if (c === 3) return ['Cloudy', 'wcloud'];
+  if (c === 45 || c === 48) return ['Fog', 'wfog'];
+  if (c >= 51 && c <= 55) return ['Drizzle', 'wrain'];
+  if (c === 56 || c === 57) return ['Freezing drizzle', 'wrain'];
+  if (c === 61) return ['Light rain', 'wrain'];
+  if (c === 63) return ['Rain', 'wrain'];
+  if (c === 65) return ['Heavy rain', 'wrain'];
+  if (c === 66 || c === 67) return ['Freezing rain', 'wrain'];
+  if (c === 71) return ['Light snow', 'wsnow'];
+  if (c === 73 || c === 77) return ['Snow', 'wsnow'];
+  if (c === 75) return ['Heavy snow', 'wsnow'];
+  if (c >= 80 && c <= 82) return ['Showers', 'wrain'];
+  if (c === 85 || c === 86) return ['Snow showers', 'wsnow'];
+  if (c === 95) return ['Thunderstorms', 'wstorm'];
+  if (c === 96 || c === 99) return ['Storms, hail', 'wstorm'];
+  return ['', 'wcloud'];
+}
+function wxWind(w) {
+  var dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], u = S().wxUnits === 'c' ? ' km/h' : ' mph', big = S().wxUnits === 'c' ? 30 : 20, s;
+  if (typeof w.ws !== 'number') return '';
+  if (w.ws < 1) s = 'Calm';
+  else {
+    s = 'Wind ' + (typeof w.wd === 'number' ? dirs[Math.round(w.wd / 45) % 8] + ' ' : '') + w.ws + u;
+    if (typeof w.wg === 'number' && w.wg >= big && w.wg >= w.ws + 5) s += ', gusts ' + w.wg;
+  }
+  return '<div class="wxw">' + s + '</div>';
+}
+function deg(n) { return typeof n === 'number' ? n + '\u00b0' : '\u2013'; }
+function wxHtml() {
+  var w = WX.data, k, h, i, d, dk;
+  if (!wxKey() || WX.key !== wxKey() || !w || typeof w.t !== 'number') return '';
+  k = wxKind(w.code, w.day);
+  d = w.days && w.days[0];
+  h = '<div class="wxnow">' + icon(k[1]) + '<b>' + w.t + '<small>\u00b0</small></b></div>' +
+    '<div class="wxc">' + esc(k[0]) + '</div>' + wxWind(w) +
+    (d ? '<div class="wxt">High ' + deg(d.hi) + ' \u00b7 Low ' + deg(d.lo) + '</div>' : '') +
+    '<div class="wxd">';
+  for (i = 1; w.days && i < w.days.length; i++) {
+    d = w.days[i]; dk = wxKind(d.code, 1);
+    h += '<div title="' + esc(dk[0]) + '"><span class="wn">' + DAYS[pd(d.d).getDay()].slice(0, 3) + '</span>' + icon(dk[1]) +
+      '<b>' + deg(d.hi) + '</b><span class="wl">' + deg(d.lo) + '</span>' +
+      (typeof d.pop === 'number' && d.pop >= 20 ? '<span class="wp">' + d.pop + '%</span>' : '') + '</div>';
+  }
+  return h + '</div>';
+}
+function isPortrait() { return window.innerHeight > window.innerWidth && window.innerWidth >= 560; }
+var wasPortrait = null;
+window.addEventListener('resize', function () {
+  var p = isPortrait();
+  if (wasPortrait !== null && p !== wasPortrait && ui.tab === 'home') requestRender();
+  wasPortrait = p;
+}, false);
+function wxShow() {
+  var el = $('wx'), h = wxHtml();
+  if (!el) return;
+  el.innerHTML = h;
+  el.parentNode.className = 'hero' + (h ? ' wxon' : '') + (isPortrait() ? ' port' : '');
+}
+function wxLoad() {
+  try {
+    var s = JSON.parse(lsGet('toran.wx') || 'null');
+    if (s && s.data && typeof s.key === 'string' && Date.now() - s.at < 3 * 3600000) { WX.data = s.data; WX.at = s.at; WX.key = s.key; }
+  } catch (e) {}
+}
+function wxTick() {
+  var key = wxKey();
+  if (key !== WX.key && WX.data) { WX.data = null; WX.at = 0; WX.tryAt = 0; wxShow(); }   // place or units changed, or weather turned off
+  if (!key || !online || !/hidden/.test($('lock').className)) return;
+  if ((WX.key === key && Date.now() - WX.at < 600000) || Date.now() - WX.tryAt < (WX.key === key ? 120000 : 5000)) return;
+  WX.tryAt = Date.now();
+  xhr('GET', 'api/weather', null, function (st, j) {
+    if (st !== 200 || !j || typeof j.t !== 'number' || wxKey() !== key) return;
+    WX.data = j; WX.at = Date.now(); WX.key = key;
+    lsSet('toran.wx', JSON.stringify({ data: j, at: WX.at, key: key }));
+    wxShow();
+  });
+}
+// Settings: find a place by name, then pick the right one from what Open-Meteo knows
+function wxFind() {
+  openForm({
+    title: 'Weather for',
+    fields: [{ k: 'q', label: 'Town or city', type: 'text', value: '', placeholder: 'For example: Portland' }],
+    save: function (v) {
+      if (v.q.length < 2) return 'Type a town or city.';
+      toast('Looking for ' + v.q + '\u2026');
+      xhr('GET', 'api/places?q=' + encodeURIComponent(v.q), null, function (st, j) {
+        if (st !== 200 || !j || !j.places) return toast(j && j.error ? j.error : 'The place search is not available right now.');
+        if (!j.places.length) return toast('No place called ' + v.q + ' was found. Try another spelling or a bigger town nearby.');
+        var ps = j.places;
+        openForm({
+          title: 'Which ' + v.q + '?',
+          fields: [{ k: 'p', label: 'Pick one', type: 'pick', value: '0', options: ps.map(function (p, i) { return [String(i), p.name]; }) }],
+          save: function (w) {
+            var p = ps[+w.p];
+            if (!p) return 'Pick one.';
+            setSMany({
+              wx: 1, wxName: p.name, wxLat: p.lat, wxLon: p.lon,
+              wxUnits: S().wx ? S().wxUnits : (/-(US|LR|MM)$/i.test(navigator.language || '') ? 'f' : 'c')
+            });
+            toast('Weather is on for ' + p.name + '.');
+          }
+        });
+      });
+    }
+  });
 }
 
 // ---------- top photo ----------
@@ -1498,6 +1666,7 @@ function heartbeat() {
   else { applyTheme(); tick(); if (ui.tab === 'home' && new Date().getSeconds() < 10 && !form) requestRender(); }
   if (saver.on) saverInfo();
   if (photoCount() && Date.now() - tp.at >= TOP_EVERY) tpShow();
+  wxTick();
   if (dev.idleMode !== 'on' && !saver.on && !form && /hidden/.test($('lock').className) && Date.now() - lastTouch > (+dev.idle || 2) * 60000) {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     startSaver(dev.idleMode);
@@ -1587,6 +1756,7 @@ function boot() {
   loadLocal();
   loadDev();
   tpLoad();
+  wxLoad();
   render();
   if (dev.motion) startMotion(function () { if (ui.tab === 'settings') requestRender(); });
   xhr('GET', 'api/ping', null, function (st, j) {

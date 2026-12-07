@@ -22,6 +22,7 @@ The name comes from the *toran*, the garland of marigolds and mango leaves hung 
 - **Meals**: a week plan, a recipe book, and one tap to put the week's ingredients on the grocery list without duplicates.
 - **Grocery**: a shared list. Tap to check off, then clear what is checked.
 - **Notes**: shared notes. Pinned ones show on Home.
+- **Weather (optional)**: the temperature, wind and a three-day forecast beside the clock, in °F and mph or °C and km/h. Off until you turn it on in Settings and choose your town.
 - **Photos**: add them from any phone, or copy thousands into a folder on the server. They are shown across the top of Home and by the photo frame when a screen is idle. The library can hold 10,000 without slowing the tablet.
 - **Go dark and wake on motion**: the screen can go black when the room is empty and come back when someone walks up, using the tablet's front camera. Frames are compared inside the browser and never stored or sent.
 - **Passcode**: always on. Each device enters it once.
@@ -125,6 +126,12 @@ Within half a minute Toran starts working through them, about one or two a secon
 Folder import needs ImageMagick on the server: `apt install -y imagemagick`. Whether iPhone HEIC files work depends on how that ImageMagick was built; if they land in `import/failed`, convert them to JPEG first. Adding photos from a phone needs nothing extra.
 
 The library holds up to 10,000 photos (`TORAN_MAX_PHOTOS`). Screens never download the list. They ask the server for a random photo, so a large library does not slow the tablet. At screen size, 10,000 photos take very roughly 3 to 5 GB of disk.
+
+## Weather
+
+Weather is off until someone turns it on in **Settings > Weather** and picks a town. Toran's server then asks [Open-Meteo](https://open-meteo.com), a free weather service that needs no account or key, for that place's forecast, at most every 15 minutes. The screens never contact Open-Meteo themselves; they ask your Toran server.
+
+What leaves your server: the town name you type when searching, and then the chosen place's coordinates (rounded to about 100 m) with each forecast request. Nothing about your household is sent. Turn it off in the same place to stop all of it. Open-Meteo's free service is for non-commercial use.
 
 ## Security
 
